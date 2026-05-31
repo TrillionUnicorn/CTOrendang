@@ -10,6 +10,15 @@ import type { Stripe } from 'stripe';
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
+type SubscriptionWithPeriods = Stripe.Subscription & {
+	current_period_start?: number;
+	current_period_end?: number;
+};
+
+type InvoiceWithSubscription = Stripe.Invoice & {
+	subscription?: string | Stripe.Subscription | null;
+};
+
 export const POST: RequestHandler = async ({ request }) => {
 	try {
 		const body = await request.text();
@@ -110,6 +119,7 @@ async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {
  * Handle subscription created
  */
 async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
+	const subscriptionData = subscription as SubscriptionWithPeriods;
 	const userId = subscription.metadata?.userId;
 	const tier = subscription.metadata?.tier as any;
 
@@ -126,8 +136,8 @@ async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
 			status: 'ACTIVE',
 			stripeCustomerId: subscription.customer as string,
 			stripeSubscriptionId: subscription.id,
-			currentPeriodStart: new Date(subscription.current_period_start * 1000),
-			currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+			currentPeriodStart: new Date((subscriptionData.current_period_start ?? 0) * 1000),
+			currentPeriodEnd: new Date((subscriptionData.current_period_end ?? 0) * 1000),
 			cancelAtPeriodEnd: subscription.cancel_at_period_end
 		}
 	});
@@ -137,6 +147,7 @@ async function handleSubscriptionCreated(subscription: Stripe.Subscription) {
  * Handle subscription updated
  */
 async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
+	const subscriptionData = subscription as SubscriptionWithPeriods;
 	const existingSubscription = await prisma.subscription.findFirst({
 		where: { stripeSubscriptionId: subscription.id }
 	});
@@ -158,8 +169,8 @@ async function handleSubscriptionUpdated(subscription: Stripe.Subscription) {
 		where: { id: existingSubscription.id },
 		data: {
 			status,
-			currentPeriodStart: new Date(subscription.current_period_start * 1000),
-			currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+			currentPeriodStart: new Date((subscriptionData.current_period_start ?? 0) * 1000),
+			currentPeriodEnd: new Date((subscriptionData.current_period_end ?? 0) * 1000),
 			cancelAtPeriodEnd: subscription.cancel_at_period_end
 		}
 	});
@@ -202,7 +213,7 @@ async function handleInvoicePaid(invoice: Stripe.Invoice) {
  * Handle invoice payment failed
  */
 async function handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
-	const subscriptionId = invoice.subscription as string;
+	const subscriptionId = (invoice as InvoiceWithSubscription).subscription as string;
 
 	if (!subscriptionId) return;
 
@@ -242,4 +253,3 @@ async function handlePaymentSucceeded(paymentIntent: Stripe.PaymentIntent) {
 		}
 	});
 }
-

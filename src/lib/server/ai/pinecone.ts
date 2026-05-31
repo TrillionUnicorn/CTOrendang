@@ -5,7 +5,7 @@ import { Pinecone } from '@pinecone-database/pinecone';
 
 // Initialize Pinecone client
 const pinecone = new Pinecone({
-	apiKey: process.env.PINECONE_API_KEY!
+	apiKey: process.env.PINECONE_API_KEY || 'build_placeholder'
 });
 
 const INDEX_NAME = process.env.PINECONE_INDEX || 'cto-profiles';
@@ -214,4 +214,3 @@ export async function initializeIndex(): Promise<void> {
 		throw new Error('Failed to initialize Pinecone index');
 	}
 }
-

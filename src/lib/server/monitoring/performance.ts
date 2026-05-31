@@ -17,7 +17,7 @@ export async function measurePerformance<T>(
 		const result = await fn();
 		const duration = performance.now() - startTime;
 
-		transaction?.finish();
+		transaction?.end();
 
 		// Log slow operations (> 1 second)
 		if (duration > 1000) {
@@ -26,7 +26,7 @@ export async function measurePerformance<T>(
 
 		return { result, duration };
 	} catch (error) {
-		transaction?.finish();
+		transaction?.end();
 		throw error;
 	}
 }
@@ -81,4 +81,3 @@ export function trackEndpointPerformance(endpoint: string, duration: number) {
 		// Could send to Sentry, DataDog, etc.
 	}
 }
-

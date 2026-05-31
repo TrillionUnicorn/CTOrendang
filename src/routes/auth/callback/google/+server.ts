@@ -11,20 +11,24 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	const code = url.searchParams.get('code');
 	const state = url.searchParams.get('state');
 	const storedState = cookies.get('oauth_state');
+	const codeVerifier = cookies.get('oauth_code_verifier');
 
 	// Verify state
-	if (!code || !state || !storedState || state !== storedState) {
+	if (!code || !state || !storedState || state !== storedState || !codeVerifier) {
 		throw redirect(302, '/login?error=invalid_state');
 	}
 
 	try {
 		// Exchange code for tokens
-		const tokens = await google.validateAuthorizationCode(code);
+		const tokens = await google.validateAuthorizationCode(code, codeVerifier);
+		const accessToken = tokens.accessToken();
+		const refreshToken = tokens.refreshToken();
+		const accessTokenExpiresAt = tokens.accessTokenExpiresAt();
 		
 		// Get user info from Google
 		const response = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
 			headers: {
-				Authorization: `Bearer ${tokens.accessToken}`
+				Authorization: `Bearer ${accessToken}`
 			}
 		});
 
@@ -64,14 +68,14 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 				userId: user.id,
 				provider: 'google',
 				providerUserId: googleUser.id,
-				accessToken: tokens.accessToken,
-				refreshToken: tokens.refreshToken,
-				expiresAt: tokens.accessTokenExpiresAt
+				accessToken,
+				refreshToken,
+				expiresAt: accessTokenExpiresAt
 			},
 			update: {
-				accessToken: tokens.accessToken,
-				refreshToken: tokens.refreshToken,
-				expiresAt: tokens.accessTokenExpiresAt
+				accessToken,
+				refreshToken,
+				expiresAt: accessTokenExpiresAt
 			}
 		});
 
@@ -86,6 +90,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 		// Clear OAuth state
 		cookies.delete('oauth_state', { path: '/' });
+		cookies.delete('oauth_code_verifier', { path: '/' });
 
 		throw redirect(302, '/dashboard');
 	} catch (error) {
@@ -93,4 +98,3 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		throw redirect(302, '/login?error=oauth_failed');
 	}
 };
-

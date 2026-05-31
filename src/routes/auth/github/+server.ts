@@ -16,10 +16,7 @@ export const GET: RequestHandler = async ({ cookies }) => {
 		maxAge: 60 * 10
 	});
 
-	const url = await github.createAuthorizationURL(state, {
-		scopes: ['user:email']
-	});
+	const url = await github.createAuthorizationURL(state, ['user:email']);
 
 	throw redirect(302, url.toString());
 };
-

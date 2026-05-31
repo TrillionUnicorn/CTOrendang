@@ -34,7 +34,7 @@ echo ""
 
 # Run tests
 echo "🧪 Running tests..."
-bun run test || {
+pnpm test || {
     echo -e "${RED}❌ Tests failed${NC}"
     exit 1
 }
@@ -43,7 +43,7 @@ echo ""
 
 # Type check
 echo "🔍 Type checking..."
-bun run check || {
+pnpm check || {
     echo -e "${RED}❌ Type check failed${NC}"
     exit 1
 }
@@ -52,7 +52,7 @@ echo ""
 
 # Lint
 echo "🔍 Linting..."
-bun run lint || {
+pnpm lint || {
     echo -e "${RED}❌ Lint failed${NC}"
     exit 1
 }
@@ -61,7 +61,7 @@ echo ""
 
 # Build
 echo "📦 Building..."
-bun run build || {
+pnpm build || {
     echo -e "${RED}❌ Build failed${NC}"
     exit 1
 }
@@ -70,7 +70,7 @@ echo ""
 
 # Backup database
 echo "💾 Creating database backup..."
-bun run db:backup || {
+pnpm db:backup || {
     echo -e "${YELLOW}⚠️  Database backup failed (continuing anyway)${NC}"
 }
 echo ""
@@ -113,4 +113,3 @@ echo "1. Monitor Sentry for errors"
 echo "2. Check Vercel analytics"
 echo "3. Monitor user signups"
 echo ""
-
