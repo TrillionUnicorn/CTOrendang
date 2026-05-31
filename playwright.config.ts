@@ -33,10 +33,9 @@ export default defineConfig({
 	],
 
 	webServer: {
-		command: 'bun run dev',
+		command: 'pnpm dev',
 		port: 5173,
 		timeout: 120000,
 		reuseExistingServer: !process.env.CI
 	}
 });
-

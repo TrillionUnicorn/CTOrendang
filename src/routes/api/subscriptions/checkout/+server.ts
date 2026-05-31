@@ -8,6 +8,8 @@ import { createSubscriptionCheckout } from '$lib/server/payments/stripe';
 import { z } from 'zod';
 import type { SubscriptionTier } from '@prisma/client';
 
+type PaidSubscriptionTier = Exclude<SubscriptionTier, 'FREE'>;
+
 const checkoutSchema = z.object({
 	tier: z.enum(['STARTER', 'PROFESSIONAL', 'BUSINESS', 'ENTERPRISE']),
 	successUrl: z.string().url().optional(),
@@ -45,7 +47,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		// Create checkout session
 		const checkoutUrl = await createSubscriptionCheckout(
 			locals.user.id,
-			tier as SubscriptionTier,
+			tier as PaidSubscriptionTier,
 			defaultSuccessUrl,
 			defaultCancelUrl
 		);
@@ -63,4 +65,3 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		return json({ error: errorMessage }, { status: 500 });
 	}
 };
-

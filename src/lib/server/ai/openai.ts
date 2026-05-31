@@ -6,7 +6,7 @@ import type { ChatCompletionMessageParam } from 'openai/resources/chat/completio
 
 // Initialize OpenAI client
 const openai = new OpenAI({
-	apiKey: process.env.OPENAI_API_KEY!,
+	apiKey: process.env.OPENAI_API_KEY || 'sk_test_build_placeholder',
 	organization: process.env.OPENAI_ORG_ID
 });
 
@@ -241,4 +241,3 @@ export async function moderateContent(text: string): Promise<boolean> {
 		return true;
 	}
 }
-

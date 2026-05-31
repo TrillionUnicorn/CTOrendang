@@ -1,10 +1,10 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 // Database Backup Script
-// Run with: bun run scripts/backup-database.ts
+// Run with: pnpm db:backup
 
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import { writeFile, mkdir } from 'fs/promises';
+import { mkdir, readdir, stat, unlink } from 'fs/promises';
 import { join } from 'path';
 
 const execAsync = promisify(exec);
@@ -37,8 +37,8 @@ async function backupDatabase() {
 		console.log(`✅ Backup created successfully: ${backupFile}`);
 
 		// Get file size
-		const stats = await Bun.file(backupFile).size;
-		console.log(`📊 Backup size: ${(stats / 1024 / 1024).toFixed(2)} MB`);
+		const backupStats = await stat(backupFile);
+		console.log(`📊 Backup size: ${(backupStats.size / 1024 / 1024).toFixed(2)} MB`);
 
 		// Clean up old backups (keep last 7 days)
 		await cleanOldBackups(backupDir, 7);
@@ -54,8 +54,21 @@ async function cleanOldBackups(backupDir: string, daysToKeep: number) {
 	console.log(`🧹 Cleaning backups older than ${daysToKeep} days...`);
 
 	try {
-		const files = await Bun.file(backupDir).text();
-		// Implementation would list and delete old files
+		const cutoff = Date.now() - daysToKeep * 24 * 60 * 60 * 1000;
+		const files = await readdir(backupDir);
+
+		await Promise.all(
+			files
+				.filter((file) => file.endsWith('.sql'))
+				.map(async (file) => {
+					const path = join(backupDir, file);
+					const stats = await stat(path);
+					if (stats.mtimeMs < cutoff) {
+						await unlink(path);
+					}
+				})
+		);
+
 		console.log('✅ Old backups cleaned');
 	} catch (error) {
 		console.error('⚠️  Failed to clean old backups:', error);
@@ -72,4 +85,3 @@ backupDatabase()
 		console.error('❌ Backup failed:', error);
 		process.exit(1);
 	});
-

@@ -18,11 +18,12 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 	try {
 		const tokens = await github.validateAuthorizationCode(code);
+		const accessToken = tokens.accessToken();
 		
 		// Get user info
 		const userResponse = await fetch('https://api.github.com/user', {
 			headers: {
-				Authorization: `Bearer ${tokens.accessToken}`
+				Authorization: `Bearer ${accessToken}`
 			}
 		});
 
@@ -31,7 +32,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		// Get primary email
 		const emailResponse = await fetch('https://api.github.com/user/emails', {
 			headers: {
-				Authorization: `Bearer ${tokens.accessToken}`
+				Authorization: `Bearer ${accessToken}`
 			}
 		});
 
@@ -76,10 +77,10 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 				userId: user.id,
 				provider: 'github',
 				providerUserId: githubUser.id.toString(),
-				accessToken: tokens.accessToken
+				accessToken
 			},
 			update: {
-				accessToken: tokens.accessToken
+				accessToken
 			}
 		});
 
@@ -100,4 +101,3 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		throw redirect(302, '/login?error=oauth_failed');
 	}
 };
-

@@ -13,13 +13,13 @@ NC='\033[0m'
 
 # Run tests
 echo "🧪 Running tests..."
-bun run test
+pnpm test
 echo -e "${GREEN}✅ Tests passed${NC}"
 echo ""
 
 # Build
 echo "📦 Building..."
-bun run build
+pnpm build
 echo -e "${GREEN}✅ Build successful${NC}"
 echo ""
 
@@ -33,4 +33,3 @@ echo "===================================="
 echo -e "${GREEN}🎉 Staging Deployment Complete!${NC}"
 echo "===================================="
 echo ""
-

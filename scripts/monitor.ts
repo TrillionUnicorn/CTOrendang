@@ -1,6 +1,6 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 // Production Monitoring Script
-// Run with: bun run scripts/monitor.ts
+// Run with: pnpm tsx scripts/monitor.ts
 
 import { prisma } from '../src/lib/server/db';
 
@@ -154,4 +154,3 @@ async function monitor() {
 
 // Run monitoring
 monitor();
-

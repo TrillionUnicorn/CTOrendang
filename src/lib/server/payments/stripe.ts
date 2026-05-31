@@ -6,10 +6,7 @@ import { prisma } from '../db';
 import type { SubscriptionTier } from '@prisma/client';
 
 // Initialize Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-	apiVersion: '2024-12-18.acacia',
-	typescript: true
-});
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_test_build_placeholder');
 
 // Subscription tier pricing
 export const SUBSCRIPTION_PRICES = {
@@ -270,4 +267,3 @@ export async function getPaymentHistory(userId: string, limit = 10) {
 }
 
 export { stripe };
-

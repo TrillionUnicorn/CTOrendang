@@ -1,5 +1,5 @@
 // Database Seeding Script
-// Run with: bun run db:seed
+// Run with: pnpm db:seed
 
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
@@ -336,4 +336,3 @@ main()
 	.finally(async () => {
 		await prisma.$disconnect();
 	});
-

@@ -32,7 +32,7 @@ fi
 # Backup database first
 echo ""
 echo "💾 Creating backup..."
-bun run db:backup || {
+pnpm db:backup || {
     echo -e "${RED}❌ Backup failed${NC}"
     exit 1
 }
@@ -41,7 +41,7 @@ echo ""
 
 # Run migrations
 echo "🔄 Running migrations..."
-bun run db:push || {
+pnpm db:push || {
     echo -e "${RED}❌ Migration failed${NC}"
     echo "Database backup is available in backups/ directory"
     exit 1
@@ -51,7 +51,7 @@ echo ""
 
 # Verify database
 echo "🔍 Verifying database..."
-bun run db:generate
+pnpm db:generate
 echo -e "${GREEN}✅ Database verified${NC}"
 echo ""
 
@@ -59,4 +59,3 @@ echo "=============================================="
 echo -e "${GREEN}🎉 Migration Complete!${NC}"
 echo "=============================================="
 echo ""
-

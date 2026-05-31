@@ -17,12 +17,6 @@ export function initSentry() {
 		dsn: process.env.SENTRY_DSN,
 		environment: process.env.NODE_ENV || 'production',
 		tracesSampleRate: 0.1, // 10% of transactions for performance monitoring
-		
-		// Performance Monitoring
-		integrations: [
-			new Sentry.Integrations.Http({ tracing: true }),
-			new Sentry.Integrations.Prisma({ client: undefined }) // Will be set later
-		],
 
 		// Error filtering
 		beforeSend(event, hint) {
@@ -110,9 +104,5 @@ export function addBreadcrumb(message: string, category: string, data?: Record<s
 export function startTransaction(name: string, op: string) {
 	if (dev) return null;
 
-	return Sentry.startTransaction({
-		name,
-		op
-	});
+	return Sentry.startInactiveSpan({ name, op });
 }
-

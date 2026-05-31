@@ -3,10 +3,11 @@
 
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { google, generateState } from '$lib/server/oauth';
+import { google, generateCodeVerifier, generateState } from '$lib/server/oauth';
 
 export const GET: RequestHandler = async ({ cookies }) => {
 	const state = generateState();
+	const codeVerifier = generateCodeVerifier();
 	
 	// Store state in cookie for verification
 	cookies.set('oauth_state', state, {
@@ -16,11 +17,15 @@ export const GET: RequestHandler = async ({ cookies }) => {
 		sameSite: 'lax',
 		maxAge: 60 * 10 // 10 minutes
 	});
-
-	const url = await google.createAuthorizationURL(state, {
-		scopes: ['email', 'profile']
+	cookies.set('oauth_code_verifier', codeVerifier, {
+		path: '/',
+		httpOnly: true,
+		secure: true,
+		sameSite: 'lax',
+		maxAge: 60 * 10
 	});
+
+	const url = await google.createAuthorizationURL(state, codeVerifier, ['email', 'profile']);
 
 	throw redirect(302, url.toString());
 };
-
