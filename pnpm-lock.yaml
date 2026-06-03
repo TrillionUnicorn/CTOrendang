@@ -21,8 +21,8 @@ importers:
         specifier: ^4.0.1
         version: 4.0.1(@prisma/client@6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3))(lucia@3.2.2)
       '@pinecone-database/pinecone':
-        specifier: ^4.0.0
-        version: 4.1.0
+        specifier: ^7.2.0
+        version: 7.2.0
       '@prisma/client':
         specifier: ^6.2.0
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
@@ -930,9 +930,9 @@ packages:
   '@oslojs/jwt@0.2.0':
     resolution: {integrity: sha512-bLE7BtHrURedCn4Mco3ma9L4Y1GR2SMBuIvjWr7rmQ4/W/4Jy70TIAgZ+0nIlk0xHz1vNP8x8DCns45Sb2XRbg==}
 
-  '@pinecone-database/pinecone@4.1.0':
-    resolution: {integrity: sha512-WoVsbvmCgvZfjm/nCasJXuQ/tw0es5BpedLHvRScAm6xJ/nL07s3B0TrsM8m8rACTiUgbdYsdLY1W6cEBhS9xA==}
-    engines: {node: '>=18.0.0'}
+  '@pinecone-database/pinecone@7.2.0':
+    resolution: {integrity: sha512-urGsnNDWSSqSaWdyEF2P6V5bTNtRA6yMQTheFYAKKwk7mkloRBBETtT2ADF5Y8gJTr88pW5D8NTcCCLe+f0e2Q==}
+    engines: {node: '>=20.0.0'}
 
   '@playwright/test@1.60.0':
     resolution: {integrity: sha512-O71yZIbAh/PxDMNGns37GHBIfrVkEVyn+AXyIa5dOTfb4/xNvRWV+Vv/NMbNCtODB/pO7vLlF2OTmMVLhmr7Ag==}
@@ -3576,7 +3576,7 @@ snapshots:
     dependencies:
       '@oslojs/encoding': 0.4.1
 
-  '@pinecone-database/pinecone@4.1.0': {}
+  '@pinecone-database/pinecone@7.2.0': {}
 
   '@playwright/test@1.60.0':
     dependencies:
